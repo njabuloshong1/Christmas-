@@ -35,6 +35,7 @@ button,.btn{font:inherit;font-weight:600;min-height:46px;padding:8px 20px;border
 #card .en{display:block;font-size:15px;line-height:1.35;font-weight:400;color:#ffdcc9}#head{white-space:pre-line}#card h1 .en{font-size:21px;margin-top:6px}#hint .en{font-size:18px!important}#card #from .en{color:#ffd98a}
 #from{font-size:21px;font-weight:600;color:#ffd98a;margin-top:4px;opacity:0;animation:in 1s both}
 @keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1}}
+#open{text-decoration:none;font-weight:600;font-size:18px;color:#ffe08a}
 #tip{font-size:14px;color:#f3c3c9;margin-top:6px}
 .bar{display:flex;justify-content:center;flex-wrap:wrap;gap:0 6px}
 .quiet{background:none;color:#ffe9d6;text-decoration:underline;text-underline-offset:4px;font-weight:400;font-size:15px;padding:8px 12px;pointer-events:auto}
@@ -73,12 +74,12 @@ const BASE=location.origin+location.pathname;
 const $=i=>document.getElementById(i);
 // 'Chinese|English' puts the English underneath in smaller type.
 const both=(e,s)=>{const [z,en]=s.split('|');e.textContent=z;if(en){const m=document.createElement('small');m.className='en';m.textContent=en;e.append(m)}};
-const Z={gift:'有一份聖誕驚喜送給你',hint:'點一下星星',merry:'聖誕快樂！',mute:'關閉音樂',play:'播放音樂',tip:'點天空放煙火，左右滑動轉動聖誕樹',make:'製作我的聖誕卡',to:n=>n+'，',from:n=>'來自 '+n+' 的祝福',
+const Z={gift:'有一份聖誕驚喜送給你',hint:'點一下星星',merry:'聖誕快樂！',mute:'關閉音樂',play:'播放音樂',tip:'點天空放煙火，左右滑動轉動聖誕樹',wish:'聖誕快樂 🎄',to:n=>n+'，',from:n=>'來自 '+n+' 的祝福',
  words:n=>[n,'聖誕快樂'],lines:['願這顆星為你點亮整個冬天，','新的一年平安、健康、心想事成。'],send:(n,u)=>`${n}，我為你準備了一份聖誕驚喜 🎄\n點一下星星吧 👇\n${u}`};
-const E={gift:'A Christmas surprise for you',hint:'Tap the star',merry:'Merry Christmas!',mute:'Music off',play:'Music on',tip:'Tap the sky for fireworks, swipe to spin the tree',make:'Make a card of your own',to:n=>n+',',from:n=>'With love, '+n,
+const E={gift:'A Christmas surprise for you',hint:'Tap the star',merry:'Merry Christmas!',mute:'Music off',play:'Music on',tip:'Tap the sky for fireworks, swipe to spin the tree',wish:'Merry Christmas 🎄',to:n=>n+',',from:n=>'With love, '+n,
  words:n=>[n,'Merry Christmas'],lines:['May this star light up your whole winter,','and may the new year bring you health, peace and joy.'],send:(n,u)=>`${n}, I made you a Christmas surprise 🎄\nTap the star 👇\n${u}`};
 const two=k=>Z[k]+'|'+E[k];
-const T={z:Z,e:E,b:{gift:two('gift'),hint:two('hint'),merry:Z.merry,mute:'關音樂 Music off',play:'放音樂 Music on',tip:'點天空放煙火 Tap the sky for fireworks',make:'製作 Make your own',to:E.to,from:n=>Z.from(n)+'|'+E.from(n),
+const T={z:Z,e:E,b:{gift:two('gift'),hint:two('hint'),merry:Z.merry,mute:'關音樂 Music off',play:'放音樂 Music on',tip:'點天空放煙火 Tap the sky for fireworks',wish:'聖誕快樂 Merry Christmas 🎄',to:E.to,from:n=>Z.from(n)+'|'+E.from(n),
  words:n=>[n,'聖誕快樂','Merry Christmas'],lines:Z.lines.map((l,i)=>l+'|'+E.lines[i]),send:(n,u)=>`${n}, I made you a Christmas surprise 🎄\n我為你準備了一份聖誕驚喜 🎄\nTap the star 點一下星星 👇\n${u}`}};
 const msgOf=l=>T[l].lines.join('\n').replace(/\|/g,'\n');
 const lang=l=>l==='e'||l==='b'?l:'z';
@@ -202,7 +203,7 @@ function light(){
  const lines=words.lines;$('msg').replaceChildren(...lines.map((s,i)=>{const e=document.createElement('span');words.own?e.textContent=s:both(e,s);e.style.animationDelay=4.6+i*.9+'s';return e}));
  $('from').style.animationDelay=4.8+lines.length*.9+'s';
  if(still)for(const e of[...$('msg').children,$('from')])e.style.opacity=1;
- for(const i of['msg','from','mute'])$(i).hidden=false;
+ for(const i of['msg','from','mute','open'])$(i).hidden=false;
  if(!still)setTimeout(()=>{$('tip').hidden=t<0},9000);
  music(true,still?0:3.3);run();
 }
@@ -217,8 +218,8 @@ function show(){
  $('card').classList.remove('lit');$('to').textContent=n?x.to(n):'';both($('head'),x.gift);both($('hint'),x.hint);
  words=x.words(n).filter(Boolean);words.own=!!m;words.lines=m?String(m).slice(0,240).split('\n'):x.lines;
  both($('tip'),x.tip);$('from').textContent='';if(from)both($('from'),x.from(String(from).slice(0,40).replace(/\|/g,' ')));
- $('mute').textContent=x.mute;$('open').textContent=x.make;
- for(const i of['msg','from','mute'])$(i).hidden=true;
+ $('mute').textContent=x.mute;$('open').textContent=x.wish;
+ for(const i of['msg','from','mute','open'])$(i).hidden=true;
  run();
 }
 function draw(){
@@ -240,7 +241,7 @@ $('lang').onchange=()=>{const v=$('text').value.trim();if(!v||['z','e','b'].some
 for(const i of['names','text','sender'])$(i).addEventListener('input',draw);
 $('star').onclick=light;
 $('mute').onclick=()=>music(!on);
-$('open').onclick=()=>{location.hash='make'};
+$('open').onclick=()=>{if(!still)for(let i=0;i<4;i++)setTimeout(()=>boom(W*(.15+R()*.7),H*(.12+R()*.4)),i*220)};
 $('back').onclick=()=>{location.hash='card'};
 addEventListener('hashchange',show);
 show();
