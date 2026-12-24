@@ -131,7 +131,7 @@ function boom(x,y){
 }
 const rocket=()=>rockets.push({x:W*(.12+R()*.76),y:H*.68,ty:H*(.2+R()*.24)});
 function frame(now){
- raf=0;const dt=Math.min(.05,(now-last)/1000||.016);last=now;clock+=dt;if(t>=0)t+=dt;
+ raf=0;const real=Math.max(0,(now-last)/1000),dt=Math.min(.05,real||.016);last=now;clock+=dt;if(t>=0)t+=Math.min(1.5,real); // the show keeps real time, even on a slow phone
  if(cv.clientWidth!==W||cv.clientHeight!==H)size();
  if(!W)return;
  spin+=vel*dt;vel+=(.45-vel)*dt*.8;
